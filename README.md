@@ -35,20 +35,20 @@ repository, or from a local checkout.
 **From the release wheel** (replace the version as needed):
 
 ```bash
-pip install https://github.com/OWNER/thermal-rerender/releases/download/v0.1.0/thermal_rerender-0.1.0-py3-none-any.whl
+pip install https://github.com/buettnej/thermal-rerender/releases/download/v0.1.0/thermal_rerender-0.1.0-py3-none-any.whl
 ```
 
 With extras, name the package in front of the URL:
 
 ```bash
-pip install "thermal-rerender[jpeg,plot] @ https://github.com/OWNER/thermal-rerender/releases/download/v0.1.0/thermal_rerender-0.1.0-py3-none-any.whl"
+pip install "thermal-rerender[jpeg,plot] @ https://github.com/buettnej/thermal-rerender/releases/download/v0.1.0/thermal_rerender-0.1.0-py3-none-any.whl"
 ```
 
 While the repository is private, release downloads need a login. Download the
 wheel with the GitHub CLI and install the file:
 
 ```bash
-gh release download v0.1.0 --repo OWNER/thermal-rerender --pattern "*.whl"
+gh release download v0.1.0 --repo buettnej/thermal-rerender --pattern "*.whl"
 pip install thermal_rerender-0.1.0-py3-none-any.whl
 ```
 
@@ -56,13 +56,13 @@ pip install thermal_rerender-0.1.0-py3-none-any.whl
 to log in):
 
 ```bash
-pip install "git+https://github.com/OWNER/thermal-rerender.git@v0.1.0"
+pip install "git+https://github.com/buettnej/thermal-rerender.git@v0.1.0"
 ```
 
 **From a local checkout:**
 
 ```bash
-git clone https://github.com/OWNER/thermal-rerender.git
+git clone https://github.com/buettnej/thermal-rerender.git
 cd thermal-rerender
 pip install .
 ```

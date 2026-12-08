@@ -24,9 +24,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/OWNER/thermal-rerender"
-Source = "https://github.com/OWNER/thermal-rerender"
-Issues = "https://github.com/OWNER/thermal-rerender/issues"
+Homepage = "https://github.com/buettnej/thermal-rerender"
+Source = "https://github.com/buettnej/thermal-rerender"
+Issues = "https://github.com/buettnej/thermal-rerender/issues"
 
 [project.optional-dependencies]
 jpeg = ["Pillow>=10"]

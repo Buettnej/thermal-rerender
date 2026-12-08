@@ -32,7 +32,7 @@ in addition the mean absolute gray-value error, R², and the transfer
 sqrt(P_camera / P_re-creation) in a low (0.01-0.05) and a high
 (0.25-0.45 cycles/px) band; 1 means equally sharp.
 
-    thermal-rerender-fit --root data/pairs --out-dir out
+    thermal-rerender-fit --root <export-dir> --out-dir out
     thermal-rerender-fit --rjpeg-dir DIR --out-dir out [--source raw|sdk] [--min-images 20]
                          [--max-images 200]
 
@@ -398,7 +398,7 @@ def _fit_rjpeg_dir(args, params_dir, can_plot, tables) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     src = ap.add_mutually_exclusive_group(required=True)
-    src.add_argument('--root', help='export directory (export_temps.sh)')
+    src.add_argument('--root', help='directory of exported SDK temperatures (layout: see README)')
     src.add_argument('--rjpeg-dir', help='folder of WhiteHot R-JPEGs straight from the card')
     ap.add_argument('--out-dir', default='out')
     ap.add_argument('--modes', default=','.join(ds.MODES), help='--root only')

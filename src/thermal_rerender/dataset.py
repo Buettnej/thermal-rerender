@@ -3,7 +3,7 @@ Image pairs (SDK temperatures, camera JPEG) for fitting and testing.
 
 A folder of R-JPEGs straight from the card is read with load_rjpeg_pairs.
 
-Layout of an export (see scripts/export_temps.sh):
+Layout of an export directory (SDK temperatures exported per image, see the README):
 
     <root>/index.csv            stem,model,width,height
     <root>/<stem>.JPG           camera JPEG, as it was on the card
