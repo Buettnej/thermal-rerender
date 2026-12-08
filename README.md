@@ -15,6 +15,7 @@ their own WhiteHot photos ([Fit a new camera](#fit-a-new-camera)).
 **Status: alpha (0.1.0).** Python 3.10 or newer; runtime dependencies are
 NumPy and OpenCV only.
 
+- [Examples](#examples)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Raw counts vs. DJI SDK](#raw-counts-vs-dji-sdk)
@@ -26,6 +27,28 @@ NumPy and OpenCV only.
 - [Run the tests](#run-the-tests)
 - [Release a new version](#release-a-new-version)
 - [License, patent and DJI notes](#license)
+
+## Examples
+
+Left: the WhiteHot JPEG the camera saved. Right: `thermal-rerender` output
+computed from the raw sensor counts in the same R-JPEG, without the DJI SDK
+(`rerender("DJI_..._T.JPG")` with the shipped parameters).
+
+**DJI Mavic 3T, 640x512**
+
+![Camera WhiteHot JPEG and thermal-rerender output, Mavic 3T 640x512](docs/images/example_m3t_640.png)
+
+**DJI Mavic 3T, super-resolution 1280x1024**
+
+![Camera WhiteHot JPEG and thermal-rerender output, Mavic 3T super-resolution](docs/images/example_m3t_sr.png)
+
+**DJI Zenmuse H20T, 640x512**
+
+![Camera WhiteHot JPEG and thermal-rerender output, Zenmuse H20T 640x512](docs/images/example_h20t_640.png)
+
+The images are scaled down for this page. On held-out test images the mean
+absolute difference to the camera JPEG is about 4 (Mavic 3T) to 9 (H20T) grey
+levels out of 255 (see [Raw counts vs. DJI SDK](#raw-counts-vs-dji-sdk)).
 
 ## Install
 
