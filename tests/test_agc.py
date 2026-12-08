@@ -154,7 +154,11 @@ def test_fit_agc_recovers_min_span(monkeypatch):
     monkeypatch.setattr(agc_mod, 'MIN_SPANS', (0.0, 8.0, 10.0, 12.0, 14.0, 16.0, 20.0))
     true = AgcParams(plateau=np.inf, alpha=0.0, p_lo=1.0, p_hi=99.0,
                      out_lo=40.0, out_hi=220.0, min_span=12.0)
-    pairs = [_pair(_narrow(s, span=3.0 + 2 * s), true, s) for s in range(5)]
+    # Spannen unter UND ueber 12 K: liegen alle Szenen unter der Mindestspanne,
+    # gleichen out_lo/out_hi jede Mindestspanne exakt aus (alle Kandidaten haben
+    # denselben Fehler) und die Wahl haengt nur vom Rundungsrauschen der Plattform ab.
+    spans = (4.0, 8.0, 11.0, 13.0, 16.0, 20.0)
+    pairs = [_pair(_narrow(s, span=sp), true, s) for s, sp in enumerate(spans)]
     got = fit_agc(pairs)
     assert got.min_span == true.min_span
 
