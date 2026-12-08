@@ -1,0 +1,7 @@
+# The sdist holds what is needed to build the package: src/, pyproject.toml, LICENSE, README.md.
+# Tests and CI files stay in the repository only.
+include LICENSE README.md pyproject.toml
+graft src/thermal_rerender
+prune tests
+prune .github
+global-exclude __pycache__ *.py[cod] *.raw *.jpg *.JPG *.jpeg *.npz

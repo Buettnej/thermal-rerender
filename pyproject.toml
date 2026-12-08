@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thermal-rerender"
+version = "0.1.0"
+description = "Re-render DJI thermal images from radiometric temperatures so they look like the camera's own WhiteHot JPEG"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Johannes Büttner" }]
+keywords = ["thermal", "infrared", "DJI", "R-JPEG", "AGC", "detail enhancement", "UAV"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python-headless>=4.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/OWNER/thermal-rerender"
+Source = "https://github.com/OWNER/thermal-rerender"
+Issues = "https://github.com/OWNER/thermal-rerender/issues"
+
+[project.optional-dependencies]
+jpeg = ["Pillow>=10"]
+plot = ["matplotlib>=3.7"]
+dev = ["pytest>=8", "build>=1", "Pillow>=10", "matplotlib>=3.7"]
+
+[project.scripts]
+thermal-rerender-fit = "thermal_rerender.fit:main"
+thermal-rerender-compare = "thermal_rerender.compare:main"
+thermal-rerender = "thermal_rerender.cli:main"
+thermal-rerender-info = "thermal_rerender.cli:info_main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+thermal_rerender = ["params/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
