@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "thermal-rerender"
+abstract: "Re-render DJI thermal images from radiometric temperatures so they look like the camera's own WhiteHot JPEG."
+type: software
+authors:
+  - family-names: "Büttner"
+    given-names: "Johannes"
+version: 0.1.0
+date-released: 2026-12-08
+license: MIT
+repository-code: "https://github.com/Buettnej/thermal-rerender"
+keywords:
+  - thermal imaging
+  - infrared
+  - DJI
+  - UAV
+  - image processing
