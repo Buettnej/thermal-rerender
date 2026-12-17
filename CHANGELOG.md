@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- InfraTec IRB still images (e.g. VarioCAM HD): `read_irb`, and `rerender` and
+  `thermal-rerender` recognise them by their file signature. No shipped
+  parameters; pass e.g. `params='h20t_640'`. New error `IrbError`.
+- `read_frame` reads an R-JPEG or an IRB.
+- `params` / `--params` accept the name of a shipped mode.
+- `thermal-rerender-info` reports IRB files.
+
 ## 0.1.0 (2026-12-08)
 
 First release.

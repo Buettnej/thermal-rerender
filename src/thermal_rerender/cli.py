@@ -6,12 +6,13 @@ import sys
 from collections import Counter
 
 from thermal_rerender import sdk
-from thermal_rerender.api import _PILLOW_HINT, NoParameters, ParamsMismatch, UnitMismatch, rerender
-from thermal_rerender.render import METHODS, load_params
+from thermal_rerender.api import _PILLOW_HINT, NoParameters, ParamsMismatch, UnitMismatch, rerender, resolve_params
+from thermal_rerender.irb import IrbError, ir_frames, is_irb, read_irb
+from thermal_rerender.render import METHODS
 from thermal_rerender.rjpeg import RjpegError, exif_model, jpeg_segments, read_rjpeg, sof_size
 
 # Errors that skip a file with their message; any other exception fails it.
-_EXPECTED = (RjpegError, UnitMismatch, sdk.SdkError, NoParameters, ParamsMismatch)
+_EXPECTED = (RjpegError, IrbError, UnitMismatch, sdk.SdkError, NoParameters, ParamsMismatch)
 _EXT = {'png': '.png', 'jpg': '.jpg', 'camera-jpg': '.jpg'}
 _GLOB_CHARS = '*?['
 
@@ -35,12 +36,14 @@ def _counts(counter):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog='thermal-rerender',
-                                 description='Render DJI R-JPEGs to the camera WhiteHot look.')
-    ap.add_argument('files', nargs='+', help='R-JPEG files or glob patterns')
+                                 description='Render DJI R-JPEGs (and InfraTec IRB files, with --params) '
+                                             'to the camera WhiteHot look.')
+    ap.add_argument('files', nargs='+', help='R-JPEG or IRB files or glob patterns')
     ap.add_argument('--out', required=True, metavar='DIR', help='output folder')
     ap.add_argument('--source', default='auto', choices=['auto', 'raw', 'sdk'])
     ap.add_argument('--method', default='detail', choices=METHODS)
-    ap.add_argument('--params', default=None, help='parameter file (default: shipped, by camera)')
+    ap.add_argument('--params', default=None, help='parameter file or shipped mode name (h20t_640, m3t_640, m3t_sr); '
+                         'default: shipped, by camera; IRB files need it')
     ap.add_argument('--format', default='png', choices=['png', 'jpg', 'camera-jpg'])
     ap.add_argument('--sdk-dir', default=None, help='folder of the DJI Thermal SDK')
     ap.add_argument('--overwrite', action='store_true', help='replace existing outputs')
@@ -61,7 +64,7 @@ def main(argv=None) -> int:
             return 2
     if args.params is not None:
         try:
-            load_params(args.params)
+            resolve_params(args.params)
         except (OSError, ValueError, KeyError, TypeError) as e:
             print(f'cannot use --params {args.params}: {type(e).__name__}: {e}')
             return 2
@@ -133,6 +136,14 @@ def info_main(argv=None) -> int:
         if reason is not None:
             print(f'  {reason}')
             continue
+        try:
+            with open(path, 'rb') as fh:
+                irb = is_irb(fh.read(8))
+        except OSError:
+            irb = False
+        if irb:
+            _info_irb(path, sdk_line)
+            continue
         camera = size = profile = whitehot = None
         try:
             frame = read_rjpeg(path, 'raw')
@@ -156,6 +167,22 @@ def info_main(argv=None) -> int:
         print(f'  whitehot: {"unknown" if whitehot is None else "yes" if whitehot else "no"}')
         print(f'  {sdk_line}')
     return 0
+
+
+def _info_irb(path, sdk_line):
+    print('  format: InfraTec IRB')
+    try:
+        with open(path, 'rb') as fh:
+            n = len(ir_frames(fh.read()))
+        frame = read_irb(path)
+        w, h = frame.image_size
+        print(f'  image size: {w}x{h}')
+        print(f'  frames: {n}')
+        print('  raw: OK')
+    except (IrbError, OSError) as e:
+        print(f'  raw: {e}')
+    print('  profile: none shipped (use --params)')
+    print(f'  {sdk_line}')
 
 
 if __name__ == '__main__':

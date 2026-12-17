@@ -246,9 +246,74 @@ def test_builtin_mode_params_matching_frame_render(tmp_path, name, model, size):
 def test_package_exports_public_names():
     import thermal_rerender as tr
     want = {'rerender', 'read_rjpeg', 'render_whitehot', 'Frame', 'Info', 'RjpegError',
-            'UnitMismatch', 'NoParameters', 'ParamsMismatch', 'SdkError', 'sdk', '__version__'}
+            'UnitMismatch', 'NoParameters', 'ParamsMismatch', 'SdkError', 'sdk', '__version__',
+            'read_irb', 'read_frame', 'IrbError'}
     assert set(tr.__all__) == want
     assert all(hasattr(tr, n) for n in tr.__all__)
     assert issubclass(tr.NoParameters, ValueError) and issubclass(tr.ParamsMismatch, ValueError)
     doc = tr.__doc__
     assert 'R-JPEG' in doc and 'WhiteHot' in doc and 'docs/' not in doc
+
+
+# --- InfraTec IRB -------------------------------------------------------------------------
+
+from irb_factory import make_irb, ramp_ck  # noqa: E402
+from thermal_rerender import IrbError, read_frame, read_irb  # noqa: E402
+
+
+def test_rerender_detects_irb_by_content_not_suffix(tmp_path):
+    p = make_irb(tmp_path / 'looks_like.JPG', [ramp_ck((48, 64))] * 4)
+    shipped = os.path.join(PARAMS_DIR, 'h20t_640.json')
+    img, info = rerender(p, params=shipped, return_info=True)
+    f = read_irb(p)
+    np.testing.assert_array_equal(img, render_whitehot(f.data, f.profile, shipped))
+    assert img.shape == (48, 64)
+    assert (info.source, info.unit, info.profile) == ('irb', 'celsius', f.profile.name)
+
+
+def test_read_frame_dispatches_on_signature(tmp_path):
+    assert read_frame(make_irb(tmp_path / 'a.irb', [ramp_ck()])).source == 'irb'
+    assert read_frame(_file(tmp_path)).source == 'raw'
+    with pytest.raises(RjpegError):
+        read_frame(b'neither')
+
+
+def test_irb_without_params_names_the_params_option(tmp_path):
+    p = make_irb(tmp_path / 'a.irb', [ramp_ck()])
+    with pytest.raises(NoParameters, match="params='h20t_640'"):
+        rerender(p)
+
+
+def test_irb_with_source_sdk_raises(tmp_path):
+    p = make_irb(tmp_path / 'a.irb', [ramp_ck()])
+    with pytest.raises(ValueError, match='DJI Thermal SDK'):
+        rerender(p, source='sdk', params='h20t_640')
+
+
+def test_params_by_shipped_mode_name(tmp_path):
+    p = _file(tmp_path)
+    got, info = rerender(p, params='m3t_640', return_info=True)
+    np.testing.assert_array_equal(got, rerender(p))
+    assert info.params_path == '<shipped>/m3t_640.json'
+    irb = make_irb(tmp_path / 'a.irb', [ramp_ck()])
+    np.testing.assert_array_equal(rerender(irb, params='h20t_640'),
+                                  rerender(irb, params=os.path.join(PARAMS_DIR, 'h20t_640.json')))
+
+
+def test_existing_file_wins_over_mode_name(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    _params(tmp_path, name='m3t_640')
+    _, info = rerender(_file(tmp_path), params='m3t_640', return_info=True)
+    assert info.params_path == 'm3t_640'
+
+
+def test_camera_jpg_of_irb_raises(tmp_path):
+    p = make_irb(tmp_path / 'a.irb', [ramp_ck()])
+    with pytest.raises(ValueError, match='camera-jpg'):
+        rerender(p, params='h20t_640', out=tmp_path / 'o.jpg', fmt='camera-jpg')
+
+
+def test_irb_error_exported():
+    import thermal_rerender as tr
+    assert {'read_irb', 'read_frame', 'IrbError'} <= set(tr.__all__)
+    assert IrbError is tr.IrbError

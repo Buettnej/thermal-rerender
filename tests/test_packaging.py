@@ -21,7 +21,7 @@ FORBIDDEN_DIRS = ('tests/', 'data/', 'out/', 'build/', 'dist/', 'docs/', 'script
 FORBIDDEN_SUFFIXES = ('.raw', '.jpg', '.jpeg', '.npz')
 SDIST_TOP = {'src', 'LICENSE', 'README.md', 'pyproject.toml', 'PKG-INFO', 'setup.cfg', 'MANIFEST.in'}
 WHEEL_MODULES = {'__init__', 'agc', 'api', 'cli', 'compare', 'dataset', 'detail', 'fit', 'kernel',
-                 'measures', 'profiles', 'render', 'rjpeg', 'sdk', 'tone'}
+                 'irb', 'measures', 'profiles', 'render', 'rjpeg', 'sdk', 'tone'}
 WHEEL_PARAMS = {'h20t_640', 'm3t_640', 'm3t_sr'}
 
 

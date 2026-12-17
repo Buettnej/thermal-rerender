@@ -240,6 +240,31 @@ render is invariant to the near-affine difference; if such a file has
 works only with raw frames of an unknown camera. There is no conversion between
 counts and degC at render time.
 
+`params` can also name a shipped mode (`h20t_640`, `m3t_640`, `m3t_sr`), in
+Python and with `--params`; an existing file of that name takes precedence.
+
+### InfraTec IRB files
+
+`rerender` and `thermal-rerender` also read InfraTec IRB still images (e.g.
+VarioCAM HD). The format is recognised from the file content, not the suffix,
+so no flag is needed. IRB files hold temperatures (emissivity 1) but no camera
+image, so there are no shipped parameters for them; pass some explicitly:
+
+```python
+img = rerender('AA070700.IRB', params='h20t_640')
+```
+
+```
+thermal-rerender data/*.IRB --out out/ --params h20t_640
+```
+
+The H20T parameters were fitted on DJI images; they are a starting point, not a
+reproduction of an InfraTec camera image. MicroScan
+files (four sub-frames) are averaged to sensor size (1024x768 on the VarioCAM HD)
+instead of the 2048x1536 image IRBIS builds. Sequences, compressed blocks and
+emissivity other than 1 are rejected with `IrbError`. `fmt="camera-jpg"` needs a
+DJI R-JPEG as source.
+
 ## DJI Thermal SDK setup (optional)
 
 The package does **not** bundle or redistribute the DJI Thermal SDK. Download
@@ -330,6 +355,7 @@ All errors of the package are importable from `thermal_rerender`:
 | error | base | raised when |
 |---|---|---|
 | `RjpegError` | `ValueError` | the file is not a readable DJI R-JPEG (no raw data, truncated, ...) |
+| `IrbError` | `ValueError` | an IRB file is not supported (sequence, compressed, emissivity other than 1, ...) |
 | `NoParameters` | `ValueError` | no `params` given and none shipped for the camera and image size |
 | `ParamsMismatch` | `ValueError` | the parameters are for another camera, image size or camera mode |
 | `UnitMismatch` | `ValueError` | the parameters' input unit does not fit the frame (counts vs. degC) |
@@ -352,7 +378,8 @@ other error counts as failed.
 - In super-resolution mode the camera creates detail above the native sensor's
   Nyquist frequency; neither method reproduces it.
 - Without the SDK, temperatures are approximate (see above).
-- Only DJI R-JPEGs are supported, not other manufacturers' cameras or video.
+- Only DJI R-JPEGs and InfraTec IRB still images are supported, not other
+  manufacturers' cameras or video. IRB files have no shipped parameters.
   Rendering a photo that was not taken in WhiteHot works; fitting needs
   WhiteHot photos.
 

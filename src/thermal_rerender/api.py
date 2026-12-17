@@ -1,8 +1,11 @@
-"""High-level entry point: R-JPEG in, WhiteHot image out.
+"""High-level entry point: R-JPEG or IRB in, WhiteHot image out.
 
     from thermal_rerender import rerender
     img = rerender('DJI_0001_T.JPG')                       # uint8 gray
     img, info = rerender('DJI_0001_T.JPG', out='a.png', return_info=True)
+    img = rerender('AA070700.IRB', params='h20t_640')      # InfraTec IRB with shipped DJI parameters
+
+The file format follows the file content (signature), not the suffix.
 """
 import os
 import warnings
@@ -14,6 +17,7 @@ import numpy as np
 
 from thermal_rerender.profiles import BUILTIN, adhoc_profile
 from thermal_rerender.render import PARAMS_DIR, load_params, render_whitehot
+from thermal_rerender.irb import is_irb, read_irb
 from thermal_rerender.rjpeg import Frame, read_rjpeg
 
 _CELSIUS_KINDS = ('celsius', 'approx_celsius')
@@ -34,7 +38,7 @@ class NoParameters(ValueError):
 
 @dataclass
 class Info:
-    source: str                  # 'raw' or 'sdk'
+    source: str                  # 'raw', 'sdk' or 'irb'
     unit: str                    # unit of the frame data
     profile: str                 # profile name
     params_path: str             # path, or '<shipped>/<name>.json'
@@ -67,6 +71,33 @@ def _check_geometry(params: dict, frame: Frame) -> None:
         raise ParamsMismatch(f'parameters are for camera mode {mode!r}, frame is {frame.profile.name!r}')
 
 
+def read_frame(src, source: str = 'auto') -> Frame:
+    """Read an R-JPEG or an InfraTec IRB (path or bytes); the format follows the file signature."""
+    if isinstance(src, (bytes, bytearray)):
+        data = bytes(src)
+    else:
+        with open(src, 'rb') as fh:
+            data = fh.read(8)
+    return read_irb(src, source) if is_irb(data) else read_rjpeg(src, source)
+
+
+def _shipped_name(params):
+    """Name of a shipped parameter file if `params` names a built-in mode and no file exists."""
+    if isinstance(params, str) and params in BUILTIN and not os.path.exists(params):
+        return f'{params}.json'
+    return None
+
+
+def resolve_params(params):
+    """(path label, parameter dict) for None-free `params`: mode name, file path or dict."""
+    shipped = _shipped_name(params)
+    if shipped is not None:
+        return f'<shipped>/{shipped}', load_params(os.path.join(PARAMS_DIR, shipped))
+    if isinstance(params, (str, os.PathLike)):
+        return os.fspath(params), load_params(params)
+    return '<dict>', params
+
+
 def _write(img: np.ndarray, out, fmt, frame: Frame) -> None:
     out = os.fspath(out)
     suffix = os.path.splitext(out)[1].lower()
@@ -88,6 +119,8 @@ def _write(img: np.ndarray, out, fmt, frame: Frame) -> None:
             raise ImportError(_PILLOW_HINT) from None
         if frame.path is None:
             raise ValueError("fmt='camera-jpg' needs a frame read from a file (quantisation tables of the source)")
+        if frame.source == 'irb':
+            raise ValueError("fmt='camera-jpg' needs a DJI R-JPEG as source; an IRB has no JPEG to copy")
         with Image.open(frame.path) as src:
             qtables = src.quantization
             sampling = JpegImagePlugin.get_sampling(src)
@@ -100,15 +133,20 @@ def _write(img: np.ndarray, out, fmt, frame: Frame) -> None:
 
 def rerender(src, *, source: str = 'auto', params=None, method: str = 'detail', out=None, fmt=None,
              return_info: bool = False):
-    """WhiteHot image of an R-JPEG (path or `Frame`) as uint8.
+    """WhiteHot image of an R-JPEG or InfraTec IRB (path, bytes or `Frame`) as uint8.
 
-    params: None (the shipped file of a known camera), a parameter file or a dict like
-    `load_params`. `out` writes the image; the format follows the suffix (.png, .jpg) or
+    params: None (the shipped file of a known camera), the name of a shipped mode
+    ('h20t_640', 'm3t_640', 'm3t_sr'; an existing file of that name wins), a parameter
+    file or a dict like `load_params`. IRB files have no shipped parameters. `out` writes the image; the format follows the suffix (.png, .jpg) or
     `fmt` ('png', 'jpg', 'camera-jpg'; the last copies the source file's quantisation
     tables and subsampling and needs Pillow).
     """
-    frame = src if isinstance(src, Frame) else read_rjpeg(src, source)
+    frame = src if isinstance(src, Frame) else read_frame(src, source)
     profile = frame.profile
+    if params is None and frame.source == 'irb':
+        raise NoParameters(f'no shipped parameters for {frame.camera} files; pass parameters, '
+                           f"e.g. params='h20t_640' (shipped DJI H20T parameters) "
+                           f'or a file fitted with thermal-rerender-fit')
     if profile is None and params is None:
         raise NoParameters(f'no parameters for camera {frame.camera!r} at image size '
                          f'{frame.image_size[0]}x{frame.image_size[1]}; fit them with '
@@ -116,11 +154,8 @@ def rerender(src, *, source: str = 'auto', params=None, method: str = 'detail', 
     if params is None:
         params_path = f'<shipped>/{profile.params_file}'
         doc = load_params(os.path.join(PARAMS_DIR, profile.params_file))
-    elif isinstance(params, (str, os.PathLike)):
-        params_path = os.fspath(params)
-        doc = load_params(params)
     else:
-        params_path, doc = '<dict>', params
+        params_path, doc = resolve_params(params)
     _check_geometry(doc, frame)
     if profile is None:
         profile = adhoc_profile(frame.camera, *frame.image_size, frame.raw_shape)

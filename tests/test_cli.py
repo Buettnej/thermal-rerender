@@ -237,3 +237,36 @@ def test_literal_path_with_bracket_used_as_is(tmp_path, capsys):
     assert '1 rendered, 0 skipped' in capsys.readouterr().out
     assert info_main([str(f)]) == 0
     assert 'raw: OK' in capsys.readouterr().out
+
+
+def test_cli_renders_irb_with_mode_name(tmp_path, capsys):
+    from irb_factory import make_irb, ramp_ck
+    p = make_irb(tmp_path / 'in' / 'a.IRB', [ramp_ck((48, 64))] * 4)
+    assert main([str(p), '--out', str(tmp_path / 'o'), '--params', 'h20t_640']) == 0
+    img = cv2.imread(str(tmp_path / 'o' / 'a_whitehot.png'), cv2.IMREAD_UNCHANGED)
+    assert img.shape == (48, 64)
+    assert 'source: irb×1' in capsys.readouterr().out
+
+
+def test_cli_irb_without_params_skipped_with_hint(tmp_path, capsys):
+    from irb_factory import make_irb, ramp_ck
+    p = make_irb(tmp_path / 'a.irb', [ramp_ck()])
+    assert main([str(p), '--out', str(tmp_path / 'o')]) == 1
+    assert "params" in capsys.readouterr().out
+
+
+def test_cli_bad_irb_is_skipped(tmp_path, capsys):
+    from irb_factory import make_irb, ramp_ck
+    p = make_irb(tmp_path / 'a.irb', [ramp_ck()], eps=0.9)
+    assert main([str(p), '--out', str(tmp_path / 'o'), '--params', 'h20t_640']) == 1
+    out = capsys.readouterr().out
+    assert 'skipped' in out and 'emissivity' in out and 'failed' not in out
+
+
+def test_info_on_irb(tmp_path, capsys):
+    from irb_factory import make_irb, ramp_ck
+    p = make_irb(tmp_path / 'a.irb', [ramp_ck((48, 64))] * 4)
+    assert info_main([str(p)]) == 0
+    out = capsys.readouterr().out
+    for want in ('format: InfraTec IRB', 'image size: 64x48', 'frames: 4', 'raw: OK'):
+        assert want in out
