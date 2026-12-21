@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-21)
 
 - InfraTec IRB still images (e.g. VarioCAM HD): `read_irb`, and `rerender` and
   `thermal-rerender` recognise them by their file signature. No shipped

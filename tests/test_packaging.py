@@ -2,7 +2,7 @@
 
 The release workflow runs the same checks on the files it publishes:
 
-    python tests/test_packaging.py dist 0.1.0
+    python tests/test_packaging.py dist 0.2.0
 """
 import importlib.util
 import subprocess

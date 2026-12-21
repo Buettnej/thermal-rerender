@@ -12,7 +12,7 @@ super-resolution mode) and the **DJI Zenmuse H20T** (640x512). Other DJI
 cameras that write R-JPEGs can be added by fitting parameters on about 60 of
 their own WhiteHot photos ([Fit a new camera](#fit-a-new-camera)).
 
-**Status: alpha (0.1.0).** Python 3.10 or newer; runtime dependencies are
+**Status: alpha (0.2.0).** Python 3.10 or newer; runtime dependencies are
 NumPy and OpenCV only.
 
 - [Examples](#examples)
@@ -58,28 +58,28 @@ repository, or from a local checkout.
 **From the release wheel** (replace the version as needed):
 
 ```bash
-pip install https://github.com/buettnej/thermal-rerender/releases/download/v0.1.0/thermal_rerender-0.1.0-py3-none-any.whl
+pip install https://github.com/buettnej/thermal-rerender/releases/download/v0.2.0/thermal_rerender-0.2.0-py3-none-any.whl
 ```
 
 With extras, name the package in front of the URL:
 
 ```bash
-pip install "thermal-rerender[jpeg,plot] @ https://github.com/buettnej/thermal-rerender/releases/download/v0.1.0/thermal_rerender-0.1.0-py3-none-any.whl"
+pip install "thermal-rerender[jpeg,plot] @ https://github.com/buettnej/thermal-rerender/releases/download/v0.2.0/thermal_rerender-0.2.0-py3-none-any.whl"
 ```
 
 While the repository is private, release downloads need a login. Download the
 wheel with the GitHub CLI and install the file:
 
 ```bash
-gh release download v0.1.0 --repo buettnej/thermal-rerender --pattern "*.whl"
-pip install thermal_rerender-0.1.0-py3-none-any.whl
+gh release download v0.2.0 --repo buettnej/thermal-rerender --pattern "*.whl"
+pip install thermal_rerender-0.2.0-py3-none-any.whl
 ```
 
 **From the repository** (needs git; for a private repository, git must be able
 to log in):
 
 ```bash
-pip install "git+https://github.com/buettnej/thermal-rerender.git@v0.1.0"
+pip install "git+https://github.com/buettnej/thermal-rerender.git@v0.2.0"
 ```
 
 **From a local checkout:**
@@ -392,14 +392,14 @@ pip install build
 python -m build
 ```
 
-writes `dist/thermal_rerender-0.1.0-py3-none-any.whl` and
-`dist/thermal_rerender-0.1.0.tar.gz`. The wheel holds only the
+writes `dist/thermal_rerender-0.2.0-py3-none-any.whl` and
+`dist/thermal_rerender-0.2.0.tar.gz`. The wheel holds only the
 `thermal_rerender` package (with its `params/*.json`) and its metadata; the
 sdist holds `src/`, `pyproject.toml`, `LICENSE` and `README.md`, not the tests.
 Check both files with:
 
 ```bash
-python tests/test_packaging.py dist 0.1.0
+python tests/test_packaging.py dist 0.2.0
 ```
 
 ## Run the tests

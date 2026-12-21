@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "thermal-rerender"
-version = "0.1.0"
+version = "0.2.0"
 description = "Re-render DJI thermal images from radiometric temperatures so they look like the camera's own WhiteHot JPEG"
 readme = "README.md"
 license = "MIT"
