@@ -265,6 +265,8 @@ instead of the 2048x1536 image IRBIS builds. Sequences, compressed blocks and
 emissivity other than 1 are rejected with `IrbError`. `fmt="camera-jpg"` needs a
 DJI R-JPEG as source.
 
+More on supported files, MicroScan and parameters in [docs/irb.md](docs/irb.md).
+
 ## DJI Thermal SDK setup (optional)
 
 The package does **not** bundle or redistribute the DJI Thermal SDK. Download
